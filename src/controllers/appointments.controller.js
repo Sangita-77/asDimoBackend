@@ -2,13 +2,36 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import * as appointmentsService from "../services/appointments.service.js";
 
 export const createAppointment = asyncHandler(async (req, res) => {
-    const {teacherId , date , time , parentId , paymentId ,doneBy } = req.body;
 
-  if (!teacherId || !date || !time || !parentId || !paymentId) {
+  const body = req.body;
+  if (Array.isArray(body)) {
+    if (body.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide at least one appointment",
+      });
+    }
+    for (const item of body) {
+      if (!(item.teacherId || item.doctorId) || !item.date || !item.time || !item.parentId) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide all required fields: teacherId, date, time, parentId",
+        });
+      }
+    }
+  } else {
+    const { teacherId, doctorId, date, time, parentId, slots, appointments, schedules } = body || {};
+    const slotList = slots || appointments || schedules;
+    const hasSlotList = Array.isArray(slotList) && slotList.length > 0;
+    const hasDateAndTime =
+      (Array.isArray(date) ? date.length > 0 : Boolean(date)) &&
+      (Array.isArray(time) ? time.length > 0 : Boolean(time));
+    if (!(teacherId || doctorId) || !parentId || (!hasDateAndTime && !hasSlotList)) {
     return res.status(400).json({
       success: false,
       message: "Please provide all required fields: teacherId, date, time, parentId, paymentId",
     });
+  }
   }
   const appointment = await appointmentsService.createAppointment(req.body);
   res.status(201).json({

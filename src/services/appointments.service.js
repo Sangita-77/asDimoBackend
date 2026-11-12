@@ -10,7 +10,125 @@ import ZonalAdmin from "../models/zonalAdmin.model.js";
 import Admin from "../models/admin.model.js";
 import children from "../models/child.model.js";
 
+const normalizeAppointmentRequests = (data) => {
+  if (Array.isArray(data)) {
+    return {
+      isMultiple: true,
+      items: data,
+    };
+  }
+
+  const slotList = data?.slots || data?.appointments || data?.schedules;
+  if (Array.isArray(slotList)) {
+    return {
+      isMultiple: true,
+      items: slotList.map((slot) => ({
+        ...data,
+        ...slot,
+      })),
+    };
+  }
+
+  if (Array.isArray(data?.date) && Array.isArray(data?.time)) {
+    let items = [];
+    if (data.date.length === data.time.length) {
+      items = data.date.map((d, idx) => ({
+        ...data,
+        date: d,
+        time: data.time[idx],
+      }));
+    } else if (data.date.length === 1) {
+      items = data.time.map((t) => ({
+        ...data,
+        date: data.date[0],
+        time: t,
+      }));
+    } else if (data.time.length === 1) {
+      items = data.date.map((d) => ({
+        ...data,
+        date: d,
+        time: data.time[0],
+      }));
+    } else {
+      const error = new Error(
+        "When both date and time are arrays, they must have the same length (or one must have length 1)"
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    return {
+      isMultiple: true,
+      items,
+    };
+  }
+
+  if (Array.isArray(data?.date)) {
+    return {
+      isMultiple: true,
+      items: data.date.map((d) =>
+        typeof d === "object" && d !== null
+          ? { ...data, ...d }
+          : { ...data, date: d, time: data.time }
+      ),
+    };
+  }
+
+  if (Array.isArray(data?.time)) {
+    return {
+      isMultiple: true,
+      items: data.time.map((t) =>
+        typeof t === "object" && t !== null
+          ? { ...data, ...t }
+          : { ...data, date: data.date, time: t }
+      ),
+    };
+  }
+
+  return {
+    isMultiple: false,
+    items: [data],
+  };
+};
+
 export const createAppointment = async (data) => {
+  const { isMultiple, items } = normalizeAppointmentRequests(data);
+
+  if (!items || items.length === 0) {
+    const error = new Error("Please provide appointment details");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (items.length > 1) {
+    for (const item of items) {
+      const availability = await Availability.findOne({
+        userId: item.doctorId || item.teacherId,
+        date: item.date,
+        time: item.time,
+        isBooked: false,
+      });
+
+      if (!availability) {
+        const error = new Error(
+          `No availability found for requested slot (${item.date} ${item.time})`
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+    }
+  }
+
+  const createdAppointments = [];
+  for (const item of items) {
+    const created = await createSingleAppointment(item);
+    createdAppointments.push(created);
+  }
+
+  return isMultiple ? createdAppointments : createdAppointments[0];
+};
+
+const createSingleAppointment = async (data) => {
   const availability = await Availability.findOne({
     userId: data.doctorId || data.teacherId,
     date: data.date,
