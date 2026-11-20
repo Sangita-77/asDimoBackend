@@ -108,6 +108,10 @@ const teacherSchema = new mongoose.Schema(
       default: null,
       trim: true,
     },
+    globalStatus: {
+      type: Boolean,
+      default: false,
+    },
 
   },
   { timestamps: true }

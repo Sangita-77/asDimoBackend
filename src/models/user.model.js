@@ -128,6 +128,11 @@ const userSchema = new mongoose.Schema(
       unique: false,
       index: true,
     },
+    globalStatus: {
+      type: Boolean,
+      default: false,
+    },
+
 
   },
   { timestamps: true }

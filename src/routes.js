@@ -69,6 +69,9 @@ authRouter.get("/cities", authenticate, protect, authController.getDistinctCitie
 authRouter.post("/cities", authenticate, protect, authController.getDistinctCities);
 authRouter.get("/therapist-categories", authenticate, protect, authController.getDistinctTherapistCategories);
 authRouter.post("/therapist-categories", authenticate, protect, authController.getDistinctTherapistCategories);
+authRouter.post("/updateGlobalStatus", authenticate, protect, usersController.updateGlobalStatus);
+authRouter.put("/updateGlobalStatus", authenticate, protect, usersController.updateGlobalStatus);
+authRouter.patch("/updateGlobalStatus", authenticate, protect, usersController.updateGlobalStatus);
 router.use("/auth", authRouter);
 
 const therapistsRouter = Router();
@@ -124,6 +127,12 @@ usersRouter.get("/:id", authenticate, protect, usersController.getUserById);
 
 
 usersRouter.patch("/status/:id", authenticate, protect, usersController.updateUserStatus);
+usersRouter.post("/global-status", authenticate, protect, usersController.updateGlobalStatus);
+usersRouter.patch("/global-status", authenticate, protect, usersController.updateGlobalStatus);
+usersRouter.put("/global-status", authenticate, protect, usersController.updateGlobalStatus);
+usersRouter.post("/updateGlobalStatus", authenticate, protect, usersController.updateGlobalStatus);
+usersRouter.patch("/updateGlobalStatus", authenticate, protect, usersController.updateGlobalStatus);
+usersRouter.put("/updateGlobalStatus", authenticate, protect, usersController.updateGlobalStatus);
 usersRouter.delete("/:id", authenticate, protect, usersController.deleteUserById);
 usersRouter.patch("/role/:id", authenticate, protect, usersController.updateUserRole);
 router.use("/users", usersRouter);
