@@ -5,4 +5,4 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
 # Proxy all requests to Node app
-RewriteRule ^(.*)$ http://127.0.0.1:4000/$1 [P,L]
+RewriteRule ^(.*)$ http://127.0.0.1:6002/$1 [P,L]
