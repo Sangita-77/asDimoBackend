@@ -81,3 +81,28 @@ export const getGameHistory = asyncHandler(async (req, res) => {
     data: history,
   });
 });
+
+export const saveGameResult = asyncHandler(async (req, res) => {
+  const payload = {
+    ...(req.body || {}),
+    userId: req.body?.userId ?? req.user?.userId,
+  };
+  const result = await gamesService.saveGameResult(payload);
+  res.status(201).json({
+    success: true,
+    message: "Game result saved successfully",
+    data: result,
+  });
+});
+
+export const getGameResultsByUserId = asyncHandler(async (req, res) => {
+  const userId = req.params.userId ?? req.query?.userId ?? req.user?.userId;
+  const results = await gamesService.getGameResultsByUserId(userId);
+  res.status(200).json({
+    success: true,
+    count: results.length,
+    message: "Game results retrieved successfully",
+    data: results,
+  });
+});
+
